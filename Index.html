@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>منصة</title>
+    <style>
+        body{background:#111;color:#fff;font-family:Arial;padding:10px;direction:rtl}
+        .box{max-width:450px;margin:auto;background:#1a1a1a;padding:12px;border-radius:12px}
+        input,button,select{width:100%;padding:8px;margin:3px 0;border:none;border-radius:8px}
+        button{background:gold;color:#000;font-weight:bold;cursor:pointer}
+        .hidden{display:none!important}
+        .tabs{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+        .tab{background:#333;padding:5px 10px;border-radius:8px;cursor:pointer;font-size:12px;color:#aaa}
+        .tab.active{background:gold;color:#000}
+        .content{background:#222;padding:8px;border-radius:10px;margin-top:5px}
+        .badge{display:inline-block;padding:2px 10px;border-radius:30px;font-size:11px;background:#555}
+        .rank-مالك{background:#e74c3c}.rank-عادي{background:#6c757d}
+        .chat-box{height:80px;overflow-y:auto;background:#000;padding:6px;border-radius:8px}
+        .flex{display:flex;gap:4px}.flex input{flex:1}.flex button{width:auto}
+        .msg{color:#ff6b6b}.good{color:#2ecc71}
+        #adBanner{background:#e94560;padding:5px;border-radius:50px;text-align:center;margin-bottom:5px;display:none}
+        .game-box{background:#1a1a2a;padding:10px;border-radius:10px;margin:5px 0;text-align:center}
+        .game-result{background:#000;padding:10px;border-radius:8px;min-height:40px;margin:5px 0}
+        .wheel-display{background:#000;padding:12px;border-radius:8px;border:2px solid #444;text-align:center;font-size:16px;margin:5px 0;min-height:45px}
+        .punishment-item{background:#333;padding:3px 8px;border-radius:30px;display:inline-block;margin:2px;font-size:11px}
+        .punishment-item .del-p{background:#e94560;color:#fff;border:none;border-radius:50%;width:16px;height:16px;font-size:10px;cursor:pointer}
+    </style>
+</head>
+<body>
+<div class="box" id="app">
+
+<div id="adBanner"></div>
+
+<div id="loginScreen">
+    <h3 style="text-align:center;">🔐 دخول</h3>
+    <input type="text" id="username" placeholder="اسم">
+    <input type="password" id="password" placeholder="كلمة المرور">
+    <button onclick="login()">دخول</button>
+    <button onclick="toggleReg()" style="background:#555;color:#fff;">حساب جديد</button>
+    <p id="loginMsg" class="msg"></p>
+    <div id="regForm" class="hidden">
+        <hr><input type="text" id="regUser" placeholder="اسم (3)">
+        <input type="password" id="regPass" placeholder="كلمة (4)">
+        <input type="password" id="regPass2" placeholder="تأكيد">
+        <button onclick="register()" style="background:#2ecc71;">تسجيل</button>
+        <p id="regMsg" class="msg"></p><p id="regGood" class="good"></p>
+    </div>
+    <p style="text-align:center;font-size:10px;opacity:.5;">👑 لا يوجد مستخدمون مسبقاً، أنشئ حسابك الآن</p>
+</div>
+
+<div id="mainApp" class="hidden">
+    <div style="display:flex;justify-content:space-between;">
+        <span>👋 <strong id="displayName">-</strong></span>
+        <button onclick="logout()" style="width:auto;background:#e94560;color:#fff;padding:3px 10px;">خروج</button>
+    </div>
+    
+    <div class="tabs">
+        <span class="tab active" onclick="switchTab('account')">🏆</span>
+        <span class="tab" onclick="switchTab('chat')">💬</span>
+        <span class="tab" onclick="switchTab('king')">👑</span>
+        <span class="tab hidden" id="powerTab" onclick="switchTab('power')">⚡</span>
+        <span class="tab" onclick="switchTab('games')">🎮</span>
+    </div>
+
+    <div id="tab-account" class="content">
+        <p>⭐ <span id="displayPoints">0</span></p>
+        <p>🏅 <span id="displayRank" class="badge rank-عادي">عادي</span></p>
+    </div>
+
+    <div id="tab-chat" class="content hidden">
+        <div class="chat-box" id="chatBox"></div>
+        <div class="flex"><input id="chatInput" placeholder="رسالة..."><button onclick="sendChat()">إرسال</button></div>
+    </div>
+
+    <div id="tab-king" class="content hidden">
+        <div id="kingArea">
+            <h4>👑 الكود السري</h4>
+            <input id="kingCode" placeholder="أدخل الكود...">
+            <button onclick="activateKing()">تفعيل</button>
+            <p id="kingMsg" style="color:gold;"></p>
+        </div>
+        <div id="kingActivated" class="hidden" style="background:#2a1a2e;padding:8px;border-radius:10px;border:2px solid gold;text-align:center;">
+            <h4>👑 ملك!</h4>
+        </div>
+    </div>
+
+    <div id="tab-power" class="content hidden">
+        <div style="border:2px solid gold;padding:8px;border-radius:10px;">
+            <h4>⚡ لوحة التحكم</h4>
+            <div id="usersList"></div>
+            <hr><h5>تغيير الرانك</h5>
+            <div class="flex"><input id="targetUser" placeholder="اسم"><select id="rankSelect"><option value="عادي">عادي</option><option value="مالك">مالك</option></select><button onclick="changeRank()">تغيير</button></div>
+            <p id="rankMsg" style="color:#2ecc71;"></p>
+            <hr><h5>🔒 حظر</h5>
+            <div class="flex"><input id="banUser" placeholder="اسم"><button onclick="banUser()" style="background:#e94560;color:#fff;">حظر</button><button onclick="unbanUser()" style="background:#2ecc71;color:#fff;">إلغاء</button></div>
+            <p id="banMsg" style="color:gold;"></p>
+            <hr><h5>⭐ نقاط</h5>
+            <div class="flex"><input id="pointUser" placeholder="اسم"><input id="pointAmount" placeholder="+5 أو -3" style="width:80px;"><button onclick="changePoints()">تعديل</button></div>
+            <p id="pointMsg" style="color:gold;"></p>
+            <hr><h5>📢 إعلان</h5>
+            <div class="flex"><input id="adInput" placeholder="نص"><button onclick="publishAd()">نشر</button></div>
+        </div>
+    </div>
+
+    <div id="tab-games" class="content hidden">
+        <h4>🎮 الألعاب</h4>
+        <div style="display:flex;gap:3px;flex-wrap:wrap;margin:3px 0">
+            <button class="tab" onclick="showGame('punishment')" style="background:#333;color:#aaa;">⚡ عقوبات</button>
+            <button class="tab" onclick="showGame('questions')" style="background:#333;color:#aaa;">❓ أسئلة</button>
+        </div>
+        <div id="gameContainer"></div>
+    </div>
+</div>
+
+<script>
+// ===== لا يوجد مستخدمين مسبقين =====
+var users = {};
+var chat = [], adMsg = '', cu = null, cd = null, king = false;
+var punishments = ['😄 غني أغنية','💧 اشرب ماء','💃 ارقص','🗣️ لكنة','🙈 المس أنفك','🦩 قف على رجل','✍️ اكتب اسمك بالعكس','😂 نكتة','💪 10 تمارين','🐱 تظاهر بحيوان'];
+var questions = {}, selectedPerson = null;
+
+function $(i){ return document.getElementById(i); }
+
+function login(){
+    var u = $('username').value.trim(), p = $('password').value.trim();
+    if(!u||!p){ $('loginMsg').innerText = '⚠️ املأ جميع الحقول'; return; }
+    if(!users[u]){ $('loginMsg').innerText = '❌ هذا المستخدم غير موجود'; return; }
+    if(users[u].banned){ $('loginMsg').innerText = '🚫 هذا الحساب محظور'; return; }
+    if(users[u].pass !== p){ $('loginMsg').innerText = '❌ كلمة مرور خاطئة'; return; }
+    $('loginMsg').innerText = '';
+    cu = u; cd = users[u];
+    enterApp();
+}
+
+function register(){
+    var u = $('regUser').value.trim(), p = $('regPass').value.trim(), p2 = $('regPass2').value.trim();
+    $('regMsg').innerText = ''; $('regGood').innerText = '';
+    if(!u||!p||!p2){ $('regMsg').innerText = '⚠️ املأ جميع الحقول'; return; }
+    if(u.length < 3){ $('regMsg').innerText = '👤 الاسم 3 أحرف على الأقل'; return; }
+    if(p.length < 4){ $('regMsg').innerText = '🔒 كلمة المرور 4 أحرف على الأقل'; return; }
+    if(p !== p2){ $('regMsg').innerText = '❌ كلمتا المرور غير متطابقتين'; return; }
+    if(users[u]){ $('regMsg').innerText = '⚠️ هذا الاسم موجود بالفعل'; return; }
+    users[u] = { pass: p, points: 0, rank: 'عادي', banned: false };
+    $('regGood').innerText = '✅ تم إنشاء الحساب بنجاح!';
+    $('regUser').value = ''; $('regPass').value = ''; $('regPass2').value = '';
+    $('username').value = u; $('password').value = '';
+    $('regForm').classList.add('hidden');
+    $('loginMsg').innerText = '✨ الحساب جاهز، أدخل كلمة المرور للدخول';
+}
+
+function toggleReg(){ $('regForm').classList.toggle('hidden'); }
+
+function logout(){
+    cu = null; cd = null; king = false;
+    $('mainApp').classList.add('hidden');
+    $('loginScreen').classList.remove('hidden');
+}
+
+function enterApp(){
+    $('loginScreen').classList.add('hidden');
+    $('mainApp').classList.remove('hidden');
+    updateUI(); loadChat(); loadAd(); renderUsers();
+    if(cd.rank === 'مالك'){
+        king = true;
+        $('kingArea').classList.add('hidden');
+        $('kingActivated').classList.remove('hidden');
+        $('powerTab').classList.remove('hidden');
+    } else {
+        king = false;
+        $('kingArea').classList.remove('hidden');
+        $('kingActivated').classList.add('hidden');
+        $('powerTab').classList.add('hidden');
+    }
+    switchTab('account');
+}
+
+function updateUI(){
+    if(!cd) return;
+    $('displayName').innerText = cu;
+    $('displayPoints').innerText = cd.points;
+    $('displayRank').innerText = cd.rank;
+    $('displayRank').className = 'badge rank-' + cd.rank;
+}
+
+function switchTab(id){
+    document.querySelectorAll('.content').forEach(function(el){ el.classList.add('hidden'); });
+    var t = $('tab-' + id);
+    if(t) t.classList.remove('hidden');
+    document.querySelectorAll('.tab').forEach(function(el){ el.classList.remove('active'); });
+    document.querySelectorAll('.tab').forEach(function(el){
+        var txt = el.innerText;
+        if((id==='account' && txt==='🏆') || (id==='chat' && txt==='💬') || 
+           (id==='king' && txt==='👑') || (id==='power' && txt==='⚡') || (id==='games' && txt==='🎮')){
+            el.classList.add('active');
+        }
+    });
+    if(id === 'games') showGame('punishment');
+}
+
+function loadChat(){
+    var b = $('chatBox');
+    b.innerHTML = '';
+    for(var i=0; i<chat.length; i++){
+        b.innerHTML += '<div><strong>'+chat[i].user+'</strong>: '+chat[i].text+'</div>';
+    }
+    b.scrollTop = b.scrollHeight;
+}
+
+function sendChat(){
+    var t = $('chatInput').value.trim();
+    if(!t || !cu) return;
+    if(cd.banned){ alert('🚫 هذا الحساب محظور'); return; }
+    chat.push({ user: cu, text: t });
+    $('chatInput').value = '';
+    loadChat();
+}
+
+function activateKing(){
+    var c = $('kingCode').value.trim();
+    if(c !== 'yahyaking'){ $('kingMsg').innerText = '❌ الكود خاطئ (الكود: yahyaking)'; return; }
+    if(cu && users[cu]){ users[cu].rank = 'مالك'; cd = users[cu]; updateUI(); }
+    king = true;
+    $('kingArea').classList.add('hidden');
+    $('kingActivated').classList.remove('hidden');
+    $('kingMsg').innerText = '✅ تم التفعيل! أنت ملك الآن';
+    $('powerTab').classList.remove('hidden');
+    renderUsers();
+}
+
+function changeRank(){
+    if(!king){ $('rankMsg').innerText = '❌ لست ملكاً'; return; }
+    var t = $('targetUser').value.trim(), r = $('rankSelect').value;
+    if(!t){ $('rankMsg').innerText = '⚠️ أدخل اسماً'; return; }
+    if(!users[t]){ $('rankMsg').innerText = '❌ المستخدم غير موجود'; return; }
+    users[t].rank = r;
+    $('rankMsg').innerText = '✅ '+t+' → '+r;
+    $('targetUser').value = '';
+    renderUsers();
+    if(cu === t){ cd = users[t]; updateUI(); }
+}
+
+function renderUsers(){
+    var h = '';
+    for(var n in users){
+        h += '<div style="display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #222;">'+
+             '<span>'+n+(users[n].banned?' 🚫':'')+'</span>'+
+             '<span><span class="badge rank-'+users[n].rank+'">'+users[n].rank+'</span> ⭐'+users[n].points+'</span>'+
+             '</div>';
+    }
+    $('usersList').innerHTML = h || '<p style="opacity:.5;">لا يوجد مستخدمون</p>';
+}
+
+function banUser(){
+    if(!king){ $('banMsg').innerText = '❌ لست ملكاً'; return; }
+    var t = $('banUser').value.trim();
+    if(!t){ $('banMsg').innerText = '⚠️ أدخل اسماً'; return; }
+    if(!users[t]){ $('banMsg').innerText = '❌ المستخدم غير موجود'; return; }
+    if(t === cu){ $('banMsg').innerText = '⚠️ لا يمكن حظر نفسك'; return; }
+    users[t].banned = true;
+    $('banMsg').innerText = '✅ تم حظر '+t;
+    $('banUser').value = '';
+    renderUsers();
+    loadChat();
+}
+
+function unbanUser(){
+    if(!king){ $('banMsg').innerText = '❌ لست ملكاً'; return; }
+    var t = $('banUser').value.trim();
+    if(!t){ $('banMsg').innerText = '⚠️ أدخل اسماً'; return; }
+    if(!users[t]){ $('banMsg').innerText = '❌ المستخدم غير موجود'; return; }
+    if(!users[t].banned){ $('banMsg').innerText = '⚠️ هذا المستخدم غير محظور'; return; }
+    users[t].banned = false;
+    $('banMsg').innerText = '✅ تم إلغاء حظر '+t;
+    $('banUser').value = '';
+    renderUsers();
+    loadChat();
+}
+
+function changePoints(){
+    if(!king){ $('pointMsg').innerText = '❌ لست ملكاً'; return; }
+    var t = $('pointUser').value.trim(), a = parseInt($('pointAmount').value.trim());
+    if(!t){ $('pointMsg').innerText = '⚠️ أدخل اسماً'; return; }
+    if(!users[t]){ $('pointMsg').innerText = '❌ المستخدم غير موجود'; return; }
+    if(isNaN(a) || a === 0){ $('pointMsg').innerText = '⚠️ أدخل رقماً صحيحاً (مثل +5 أو -3)'; return; }
+    users[t].points = (users[t].points || 0) + a;
+    if(users[t].points < 0) users[t].points = 0;
+    $('pointMsg').innerText = '✅ '+(a>0?'إضافة':'خصم')+' '+Math.abs(a)+' نقطة لـ '+t;
+    $('pointUser').value = '';
+    $('pointAmount').value = '';
+    if(cu === t){ cd = users[t]; updateUI(); }
+    renderUsers();
+}
+
+function loadAd(){
+    if(adMsg){ $('adBanner').innerText = '📢 '+adMsg; $('adBanner').style.display = 'block'; 
+        setTimeout(function(){ $('adBanner').style.display = 'none'; }, 10000); }
+    else{ $('adBanner').style.display = 'none'; }
+}
+
+function publishAd(){
+    if(!king){ alert('❌ لست ملكاً'); return; }
+    var t = $('adInput').value.trim();
+    if(!t){ alert('⚠️ اكتب نص الإعلان'); return; }
+    adMsg = t; $('adInput').value = ''; loadAd(); alert('✅ تم نشر الإعلان');
+}
+
+// ===== ألعاب =====
+function showGame(game){
+    var c = $('gameContainer');
+    if(game === 'punishment'){
+        c.innerHTML = '<div class="game-box"><div style="color:gold;">⚡ عقوبات</div>'+
+            '<div style="display:flex;gap:10px;flex-wrap:wrap;">'+
+            '<div style="flex:1;min-width:120px;"><div class="wheel-display" id="punishNameDisplay">🎯 اسم</div><button onclick="spinPunishName()" style="width:auto;">اختر اسم</button></div>'+
+            '<div style="flex:1;min-width:120px;"><div class="wheel-display" id="punishDisplay">🔥 عقوبة</div><button onclick="spinPunishment()" style="width:auto;">اختر عقوبة</button></div>'+
+            '</div><div class="game-result" id="punishResult">🎯 اضغط</div>'+
+            '<div><div id="punishmentList"></div><div class="flex"><input id="newPunish" placeholder="عقوبة..."><button onclick="addPunishment()" style="width:auto;">+</button></div></div></div>';
+        renderPunishments();
+    } else if(game === 'questions'){
+        c.innerHTML = '<div class="game-box"><div style="color:gold;">❓ أسئلة</div>'+
+            '<div style="display:flex;gap:10px;flex-wrap:wrap;">'+
+            '<div style="flex:1;min-width:120px;"><div class="wheel-display" id="questionNameDisplay">🎯 اسم</div><button onclick="spinQuestionName()" style="width:auto;">اختر اسم</button></div>'+
+            '<div style="flex:1;min-width:120px;"><div class="wheel-display" id="questionDisplay">❓ سؤال</div><button onclick="spinQuestion()" style="width:auto;">سؤال عشوائي</button></div>'+
+            '</div><div class="game-result" id="questionResult">🎯 اضغط</div></div>';
+        if(selectedPerson) $('questionNameDisplay').innerHTML = '🎯 '+selectedPerson;
+    }
+}
+
+function spinPunishName(){
+    var names = Object.keys(users).filter(function(n){ return !users[n].banned; });
+    if(!names.length){ $('punishNameDisplay').innerHTML = '⚠️ لا يوجد مستخدمين'; return; }
+    $('punishNameDisplay').innerHTML = '🎯 '+names[Math.floor(Math.random()*names.length)];
+    updatePunishResult();
+}
+
+function spinPunishment(){
+    if(!punishments.length){ $('punishDisplay').innerHTML = '⚠️ لا توجد عقوبات'; return; }
+    $('punishDisplay').innerHTML = '🔥 '+punishments[Math.floor(Math.random()*punishments.length)];
+    updatePunishResult();
+}
+
+function updatePunishResult(){
+    var n = $('punishNameDisplay').innerHTML.replace('🎯 ','');
+    var p = $('punishDisplay').innerHTML.replace('🔥 ','');
+    if(n && n!=='اسم' && p && p!=='عقوبة') $('punishResult').innerHTML = '🎯 '+n+' 👉 '+p;
+}
+
+function renderPunishments(){
+    var c = document.getElementById('punishmentList');
+    if(!c) return;
+    c.innerHTML = '';
+    for(var i=0; i<punishments.length; i++){
+        c.innerHTML += '<span class="punishment-item">'+punishments[i]+' <button class="del-p" onclick="removePunishment('+i+')">✖</button></span>';
+    }
+}
+
+function addPunishment(){
+    var v = document.getElementById('newPunish').value.trim();
+    if(!v) return;
+    punishments.push(v);
+    document.getElementById('newPunish').value = '';
+    renderPunishments();
+}
+
+function removePunishment(i){ punishments.splice(i,1); renderPunishments(); }
+
+function generateQuestions(person){
+    var qs = [];
+    var topics = ['المفضل','الطفولة','المدرسة','الرياضة','السفر','الطعام','الأفلام','الموسيقى','الأحلام','الذكريات'];
+    var qt = ['ما هو','ما هي','أين','متى','لماذا','كيف','هل تحب','هل تفضل'];
+    for(var i=0; i<100; i++){
+        var t = topics[i%topics.length];
+        var q = qt[i%qt.length] + ' ' + t + ' عند ' + person + '؟';
+        qs.push({ q: q, a: person + ' يفضل ' + t });
+    }
+    questions[person] = qs;
+}
+
+function spinQuestionName(){
+    var names = Object.keys(users).filter(function(n){ return !users[n].banned; });
+    if(!names.length){ $('questionNameDisplay').innerHTML = '⚠️ لا يوجد مستخدمين'; return; }
+    selectedPerson = names[Math.floor(Math.random()*names.length)];
+    $('questionNameDisplay').innerHTML = '🎯 '+selectedPerson;
+    if(!questions[selectedPerson]) generateQuestions(selectedPerson);
+    $('questionDisplay').innerHTML = '❓ '+questions[selectedPerson][0].q;
+    $('questionResult').innerHTML = '🎯 '+selectedPerson+' 👉 '+questions[selectedPerson][0].a;
+}
+
+function spinQuestion(){
+    if(!selectedPerson){ $('questionResult').innerHTML = '⚠️ اختر اسماً أولاً'; return; }
+    if(!questions[selectedPerson]) generateQuestions(selectedPerson);
+    var idx = Math.floor(Math.random()*questions[selectedPerson].length);
+    $('questionDisplay').innerHTML = '❓ '+questions[selectedPerson][idx].q;
+    $('questionResult').innerHTML = '🎯 '+selectedPerson+' 👉 '+questions[selectedPerson][idx].a;
+}
+
+document.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter') return;
+    if(!$('loginScreen').classList.contains('hidden')) login();
+    else if(!$('tab-chat').classList.contains('hidden')) sendChat();
+});
+
+$('loginScreen').classList.remove('hidden');
+$('mainApp').classList.add('hidden');
+
+setInterval(function(){ if(cu){ loadChat(); if(king) renderUsers(); } }, 4000);
+</script>
+</body>
+</html>
